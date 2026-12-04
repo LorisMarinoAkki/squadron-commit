@@ -1,10 +1,11 @@
 ## 0.2.0 · 2026-12-04
 
-- Branch menu: switch to a local or remote branch, filter them, and create `feature/<ticket key>` from main, master or prod without pushing it.
+- Branch menu: switch to a local or remote branch, filter them, and create `feature/KEY` from a ticket key, from main, master or prod without pushing it.
 - The ticket key of the branch shows in the header and the commit message starts with `feat: [KEY] `.
-- Generate writes a short one-line commit message from the ticked files with Claude, as `<type>: [KEY] summary`, the type chosen among feat, fix and refactor.
+- Generate writes a short one-line commit message from the ticked files with Claude, as `type: [KEY] summary`, the type chosen among feat, fix and refactor.
 - Fetch and Pull (with rebase) from the header, with the commits behind.
-- Branches tab: update a branch from its remote without switching to it, switch, merge into the current branch, rebase the current branch onto another, push, rename and delete local branches, delete remote ones; a new branch can also start from the current one.
+- Branches tab: update a branch without switching to it, switch, merge, rebase, push, rename and delete local branches, delete remote ones.
+- A new branch can also start from the current one.
 - A merge or rebase in progress shows a bar to continue or abort it; a merge is finished by committing its files.
 - More space under the commit buttons and at the bottom of the tabs.
 - History tab: the commits of the branch since its base, the ones not pushed marked, and Undo for the last one.

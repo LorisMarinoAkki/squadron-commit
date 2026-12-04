@@ -1,10 +1,11 @@
 ## 0.2.0 · 2026-12-04
 
-- Menu des branches : basculer sur une branche locale ou distante, les filtrer, et créer `feature/<clé du ticket>` depuis main, master ou prod sans la pousser.
+- Menu des branches : basculer sur une branche locale ou distante, les filtrer, et créer `feature/CLÉ` à partir d’une clé de ticket, depuis main, master ou prod sans la pousser.
 - La clé du ticket de la branche s’affiche dans l’en-tête et le message de commit commence par `feat: [CLÉ] `.
-- Générer rédige un message de commit court, sur une ligne, à partir des fichiers cochés, avec Claude, sous la forme `<type>: [CLÉ] résumé`, le type choisi parmi feat, fix et refactor.
+- Générer rédige un message de commit court, sur une ligne, à partir des fichiers cochés, avec Claude, sous la forme `type: [CLÉ] résumé`, le type choisi parmi feat, fix et refactor.
 - Récupérer et Tirer (avec rebase) depuis l’en-tête, avec les commits en retard.
-- Onglet Branches : mettre à jour une branche depuis le serveur sans basculer dessus, basculer, fusionner dans la branche actuelle, rebaser la branche actuelle sur une autre, pousser, renommer et supprimer les branches locales, supprimer les distantes ; une nouvelle branche peut aussi partir de la branche actuelle.
+- Onglet Branches : mettre à jour une branche sans basculer dessus, basculer, fusionner, rebaser, pousser, renommer et supprimer les branches locales, supprimer les distantes.
+- Une nouvelle branche peut aussi partir de la branche actuelle.
 - Une fusion ou un rebase en cours affiche une barre pour continuer ou annuler ; une fusion se termine en commitant ses fichiers.
 - Plus d’espace sous les boutons de commit et en bas des onglets.
 - Onglet Historique : les commits de la branche depuis sa base, ceux non poussés signalés, et l’annulation du dernier.
