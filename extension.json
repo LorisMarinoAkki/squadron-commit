@@ -1,0 +1,58 @@
+{
+  "id": "git-changes",
+  "version": "0.2.0",
+  "api": 1,
+  "squadron": ">=0.77.0",
+  "category": "tools",
+  "name": {
+    "en": "Git changes",
+    "fr": "Modifications Git"
+  },
+  "description": {
+    "en": "The changed files of the agent's folder in a commit panel: diffs, commit and push, branches from a ticket key, history, stashes and worktrees",
+    "fr": "Les fichiers modifiés du dossier de l’agent dans un panneau de commit : diffs, commit et push, branches depuis une clé de ticket, historique, stashes et worktrees"
+  },
+  "logo": "logo.svg",
+  "wasm": "target/wasm32-wasip2/release/git_changes.wasm",
+  "permissions": {
+    "exec": [
+      "git",
+      "claude"
+    ],
+    "agents": [
+      "read",
+      "show"
+    ]
+  },
+  "contributes": {
+    "panels": [
+      {
+        "id": "main",
+        "title": {
+          "en": "Commit",
+          "fr": "Commit"
+        },
+        "page": "panel/index.html"
+      }
+    ],
+    "items": [
+      {
+        "slot": "agent.tools",
+        "id": "commit",
+        "label": {
+          "en": "Commit",
+          "fr": "Commit"
+        },
+        "hint": {
+          "en": "Changed files, diffs, commit and push",
+          "fr": "Fichiers modifiés, diffs, commit et push"
+        },
+        "icon": "branch",
+        "keys": "Alt+0",
+        "action": {
+          "panel.open": "main"
+        }
+      }
+    ]
+  }
+}

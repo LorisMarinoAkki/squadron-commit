@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/_squadron/kit.css" />
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="branch">
+        <button type="button" class="branch-btn" id="branch-btn"></button>
+        <span class="chip" id="ticket" hidden></span>
+        <span class="sync" id="sync"></span>
+      </div>
+      <div class="top-actions">
+        <button class="icon" id="fetch"></button>
+        <button class="icon" id="pull"></button>
+        <button class="icon" id="push"></button>
+        <button class="icon" id="refresh"></button>
+      </div>
+      <div class="menu" id="menu" hidden></div>
+    </header>
+    <nav class="tabs" id="tabs">
+      <button type="button" data-tab="changes"></button>
+      <button type="button" data-tab="branches"></button>
+      <button type="button" data-tab="history"></button>
+      <button type="button" data-tab="stashes"></button>
+      <button type="button" data-tab="worktrees"></button>
+    </nav>
+    <div class="opbar" id="opbar" hidden></div>
+    <main class="body" id="view-changes">
+      <section class="side">
+        <div class="list-head">
+          <label class="all"><input type="checkbox" id="all" /><span id="count"></span></label>
+          <span class="rollback" id="rollback-box">
+            <button class="ghost" id="rollback"></button>
+          </span>
+        </div>
+        <div class="list" id="list" tabindex="0"></div>
+        <form class="commit" id="commit-form">
+          <div class="msg-wrap">
+            <textarea id="message" rows="4" spellcheck="true"></textarea>
+            <button type="button" class="secondary small gen-btn" id="generate"></button>
+          </div>
+          <label class="amend"><input type="checkbox" id="amend" /><span id="amend-label"></span></label>
+          <div class="commit-actions">
+            <button class="primary" type="submit" id="commit"></button>
+            <button type="button" class="secondary" id="commit-push"></button>
+          </div>
+          <div class="note" id="note" hidden></div>
+        </form>
+      </section>
+      <section class="diff">
+        <div class="diff-head">
+          <div class="diff-path" id="diff-path"></div>
+          <div class="diff-stats" id="diff-stats"></div>
+          <button class="icon" id="open" hidden></button>
+          <div class="segments" id="modes">
+            <button type="button" data-mode="unified"></button>
+            <button type="button" data-mode="split"></button>
+          </div>
+        </div>
+        <div class="diff-body" id="diff"></div>
+      </section>
+    </main>
+    <main class="body" id="view-history" hidden>
+      <section class="side">
+        <div class="group hist-base" id="hist-base"></div>
+        <div class="list" id="hist-list"></div>
+      </section>
+      <section class="detail" id="hist-detail"></section>
+    </main>
+    <main class="pane" id="view-branches" hidden></main>
+    <main class="pane" id="view-stashes" hidden></main>
+    <main class="pane" id="view-worktrees" hidden></main>
+    <div class="toast" id="toast" hidden></div>
+    <script src="highlight.js"></script>
+    <script src="panel.js"></script>
+  </body>
+</html>
