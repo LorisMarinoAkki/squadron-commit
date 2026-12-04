@@ -7,6 +7,7 @@ A commit panel for Squadron, in the spirit of the Commit tool window of JetBrain
 - **Tick the files to commit.** Unversioned files start unticked. Only the ticked files go in the commit, whatever is already staged.
 - **Commit message**, kept per folder while you write it. **Amend the last commit** fills in its message.
 - **Commit**, or **Commit and Push** (`Ctrl+Enter`, `Ctrl+Shift+Enter`). A branch without an upstream is pushed with `-u` to `origin`.
+- **Push window**: before any push (Commit and Push, the header's Push, Push in the Branches tab), a window lists the commits that will be sent with their files and the remote branch; Push sends them, Cancel or Escape keeps them local.
 - **Push** the commits that are ahead of the upstream, **Fetch** and **Pull** (with rebase, your changes kept aside meanwhile), from the header.
 - **Branch menu**: click the branch to switch to a local or remote branch, or create `feature/<ticket key>` from main, master or prod (the remote default branch first). Nothing is pushed.
 - **Ticket key**: a key such as `REC-581` in the branch name shows in the header, and the commit message starts with `feat: [REC-581] `.

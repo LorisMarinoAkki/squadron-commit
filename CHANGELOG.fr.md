@@ -1,3 +1,7 @@
+## 0.3.0 · 2026-12-04
+
+- Avant chaque push, une fenêtre montre les commits qui vont partir, leurs fichiers et la branche distante, pour pousser ou annuler : pour Commiter et pousser, le bouton Pousser de l’en-tête et Pousser dans l’onglet Branches.
+
 ## 0.2.0 · 2026-12-04
 
 - Menu des branches : basculer sur une branche locale ou distante, les filtrer, et créer `feature/CLÉ` à partir d’une clé de ticket, depuis main, master ou prod sans la pousser.

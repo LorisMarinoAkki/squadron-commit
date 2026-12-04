@@ -1036,6 +1036,44 @@ fn subject_only(reply: &str, key: &str) -> (&'static str, String) {
     (kind, text.trim().trim_end_matches('.').to_string())
 }
 
+fn outgoing(dir: &str, message: &Value) -> Result<Value, String> {
+    let branch = message["branch"]
+        .as_str()
+        .filter(|b| !b.is_empty())
+        .map(str::to_string)
+        .unwrap_or_else(|| current_branch(dir));
+    if branch.is_empty() {
+        return Err("detached".into());
+    }
+    local_branch(dir, &branch)?;
+    let upstream = git(dir, &["rev-parse", "--abbrev-ref", "--symbolic-full-name", &format!("{branch}@{{upstream}}")])
+        .ok()
+        .filter(|r| r.code == 0)
+        .map(|r| r.out.trim().to_string());
+    let target = match &upstream {
+        Some(u) => u.clone(),
+        None => format!("{}/{branch}", remote_name(dir)?),
+    };
+    let format = "--format=%H%x1f%h%x1f%s%x1f%an%x1f%cr%x1e";
+    let range = upstream.as_ref().map(|u| format!("{u}..{branch}"));
+    let args: Vec<&str> = match &range {
+        Some(r) => vec!["log", "-n", "200", format, r],
+        None => vec!["log", "-n", "200", format, &branch, "--not", "--remotes"],
+    };
+    let out = ok(git(dir, &args)?)?;
+    let commits: Vec<Value> = out
+        .split('\u{1e}')
+        .map(str::trim)
+        .filter(|c| !c.is_empty())
+        .map(|c| {
+            let f: Vec<&str> = c.split('\u{1f}').collect();
+            let get = |i: usize| f.get(i).copied().unwrap_or_default();
+            json!({ "hash": get(0), "short": get(1), "subject": get(2), "author": get(3), "when": get(4) })
+        })
+        .collect();
+    Ok(json!({ "branch": branch, "target": target, "new": upstream.is_none(), "commits": commits }))
+}
+
 fn resolve_dir(dir: &str) -> String {
     let key = format!("moved:{dir}");
     if let Some(to) = host::state_get(&key) {
@@ -1128,6 +1166,7 @@ fn on_panel(agent: Option<Agent>, data: &str) {
         "rollback" => rollback(dir, message),
         "branches" => branches(dir),
         "branch-list" => branch_list(dir),
+        "outgoing" => outgoing(dir, message),
         "merge" => merge(dir, message),
         "update-branch" => update_branch(dir, message),
         "rebase" => rebase(dir, message),

@@ -149,6 +149,12 @@ const T = fr
       'current-branch': 'La branche actuelle ne peut pas être supprimée.',
       'not-merged': 'Cette branche n’est pas fusionnée : ses commits seraient perdus.',
       'no-operation': 'Aucune fusion ni rebase en cours.',
+      pushTitle: (n) => (n ? `Pousser ${n} commit${n > 1 ? 's' : ''}` : 'Pousser la branche'),
+      pushTo: (t, isNew) => (isNew ? `Vers ${t}, une nouvelle branche sur le serveur.` : `Vers ${t}.`),
+      nothingNew: 'Aucun nouveau commit : la branche sera créée sur le serveur.',
+      pushNow: 'Pousser',
+      notPushedYet: 'Non poussé.',
+      filesOf: (h) => `Fichiers de ${h}`,
       updateBranch: 'Mettre à jour',
       updateBehind: (n) => `Mettre à jour ↓${n}`,
       updated: (b, n) => `${b} mise à jour : ${n} commit${n > 1 ? 's' : ''} récupéré${n > 1 ? 's' : ''}.`,
@@ -304,6 +310,12 @@ const T = fr
       'current-branch': 'The current branch cannot be deleted.',
       'not-merged': 'This branch is not merged: its commits would be lost.',
       'no-operation': 'No merge or rebase in progress.',
+      pushTitle: (n) => (n ? `Push ${n} commit${n > 1 ? 's' : ''}` : 'Push the branch'),
+      pushTo: (t, isNew) => (isNew ? `To ${t}, a new branch on the remote.` : `To ${t}.`),
+      nothingNew: 'No new commit: the branch will be created on the remote.',
+      pushNow: 'Push',
+      notPushedYet: 'Not pushed.',
+      filesOf: (h) => `Files of ${h}`,
       updateBranch: 'Update',
       updateBehind: (n) => `Update ↓${n}`,
       updated: (b, n) => `Updated ${b}: ${n} commit${n > 1 ? 's' : ''} pulled.`,
@@ -1096,7 +1108,7 @@ async function doCommit(push) {
     if (c.kind === 'untracked') untracked.push(c.path)
   }
   setBusy(true, T.committing)
-  const reply = await ask('commit', { message, files, untracked, amend: $('amend').checked, push })
+  const reply = await ask('commit', { message, files, untracked, amend: $('amend').checked, push: false })
   setBusy(false)
   if (!reply.ok) {
     const [text, detail] = explain(reply.error)
@@ -1106,10 +1118,100 @@ async function doCommit(push) {
   $('message').value = prefixOf(state.key)
   $('amend').checked = false
   state.draftSent = ''
-  const pushed = reply.data.pushed
-  if (pushed && !pushed.ok) note('err', `${T.committed(reply.data.summary)} ${T.pushFailed}`, say(pushed.error))
-  else note('ok', `${T.committed(reply.data.summary)}${pushed ? ` ${T.pushed}` : ''}`)
+  const done = T.committed(reply.data.summary)
+  note('ok', done)
   await refresh()
+  if (!push) return
+  if (!(await confirmPush())) return note('ok', `${done} ${T.notPushedYet}`)
+  setBusy(true, T.pushing)
+  const pushed = await ask('push')
+  setBusy(false)
+  if (pushed.ok) note('ok', `${done} ${T.pushed}`)
+  else note('err', `${done} ${T.pushFailed}`, say(pushed.error))
+  await refresh()
+}
+
+function confirmPush(branch) {
+  return new Promise((resolve) => {
+    ask('outgoing', branch ? { branch } : {}).then((reply) => {
+      if (!reply.ok) {
+        fail(reply)
+        return resolve(false)
+      }
+      const d = reply.data
+      const back = $('modal')
+      const before = document.activeElement
+      let selected = d.commits[0] ? d.commits[0].hash : null
+      const onKey = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          e.stopPropagation()
+          finish(false)
+        }
+      }
+      const finish = (value) => {
+        back.hidden = true
+        back.textContent = ''
+        document.removeEventListener('keydown', onKey, true)
+        if (before && before.focus) before.focus()
+        resolve(value)
+      }
+      document.addEventListener('keydown', onKey, true)
+      back.onmousedown = (e) => e.target === back && finish(false)
+      const dialog = el('div', 'modal')
+      dialog.setAttribute('role', 'dialog')
+      dialog.setAttribute('aria-modal', 'true')
+      dialog.append(el('h2', '', T.pushTitle(d.commits.length)), el('div', 'sub', T.pushTo(d.target, d.new)))
+      const body = el('div', 'm-body')
+      const files = el('div', 'm-files')
+      const showFiles = async (hash) => {
+        files.textContent = ''
+        const commit = d.commits.find((c) => c.hash === hash)
+        if (!commit) return
+        const reply = await ask('commit-files', { hash })
+        if (selected !== hash) return
+        const head = el('div', 'group', T.filesOf(commit.short))
+        const list = reply.ok ? reply.data.files : []
+        head.append(el('span', 'n', String(list.length)))
+        files.append(head)
+        for (const f of list) {
+          const r = el('div', `row k-${KIND[f.letter] || 'modified'}`)
+          const [dir, base] = splitPath(f.path)
+          const file = el('span', 'file')
+          file.append(el('span', 'base', base))
+          if (dir) file.append(el('span', 'dir', dir))
+          r.title = f.orig ? `${f.orig} → ${f.path}` : f.path
+          r.append(el('span'), el('span', 'letter', f.letter), file)
+          files.append(r)
+        }
+      }
+      if (!d.commits.length) body.append(el('div', 'empty', T.nothingNew))
+      for (const c of d.commits) {
+        const r = el('div', `hist-row${c.hash === selected ? ' active' : ''}`)
+        const text = el('span')
+        text.append(el('div', 'subj', c.subject), el('div', 'sub2', `${c.author} · ${c.when}`))
+        r.append(el('span', 'hash', c.short), text, el('span'))
+        r.onclick = () => {
+          selected = c.hash
+          for (const x of body.querySelectorAll('.hist-row')) x.classList.toggle('active', x === r)
+          showFiles(c.hash)
+        }
+        body.append(r)
+      }
+      body.append(files)
+      const actions = el('div', 'm-actions')
+      const go = el('button', 'primary', T.pushNow)
+      go.type = 'button'
+      go.onclick = () => finish(true)
+      actions.append(button('ghost', T.cancel, null, () => finish(false)), go)
+      dialog.append(body, actions)
+      back.textContent = ''
+      back.append(dialog)
+      back.hidden = false
+      go.focus()
+      if (selected) showFiles(selected)
+    })
+  })
 }
 
 async function doGenerate() {
@@ -1577,7 +1679,13 @@ function branchCard(info, remote) {
     }
     if (canUpdate) items.push([T.updateBranch, 'pull', update])
     if (!remote) {
-      items.push([T.pushBranch, 'push', () => branchAction('push-branch', { branch: info.name }, () => T.pushedBranch(info.name))])
+      items.push([
+        T.pushBranch,
+        'push',
+        async () => {
+          if (await confirmPush(info.name)) branchAction('push-branch', { branch: info.name }, () => T.pushedBranch(info.name))
+        },
+      ])
       items.push([T.rename, 'editor', () => {
         b.renaming = info.name
         renderBranches()
@@ -1664,7 +1772,9 @@ function init() {
   }
   $('fetch').onclick = () => topAction('fetch', 'fetch', T.fetched)
   $('pull').onclick = () => topAction('pull', 'pull', T.pulled)
-  $('push').onclick = () => topAction('push', 'push', T.pushed)
+  $('push').onclick = async () => {
+    if (await confirmPush()) topAction('push', 'push', T.pushed)
+  }
   $('branch-btn').onclick = () => (state.menu.open ? closeMenu() : openMenu())
   $('open').onclick = doOpen
   $('generate').onclick = doGenerate

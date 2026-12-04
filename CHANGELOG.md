@@ -1,3 +1,7 @@
+## 0.3.0 · 2026-12-04
+
+- Before each push, a window shows the commits that will be sent, their files and the remote branch, to push or cancel: for Commit and Push, the Push button of the header and Push in the Branches tab.
+
 ## 0.2.0 · 2026-12-04
 
 - Branch menu: switch to a local or remote branch, filter them, and create `feature/KEY` from a ticket key, from main, master or prod without pushing it.
